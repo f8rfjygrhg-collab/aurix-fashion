@@ -13,7 +13,7 @@ h1{font-size:clamp(35px,8vw,52px);line-height:1;letter-spacing:-1.8px;margin:12p
 .card{background:linear-gradient(145deg,#171c25,#10141a);border:1px solid var(--line);border-radius:19px;padding:16px;margin-top:16px}.card h2{font-size:17px;margin:0 0 7px}.sub{font-size:12px;margin:0 0 14px}
 .btn{border:1px solid #6d7887;border-radius:11px;background:linear-gradient(120deg,#e6ebf1,#aeb9c7);color:#10141a;font-weight:750;padding:12px 10px;font-size:11px;cursor:pointer;text-align:center}.btn.dark{background:#1b222d;color:#eef2f7;border-color:#394453}.btn:active{transform:scale(.99)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hidden{display:none!important}
 .stage{position:relative;width:100%;aspect-ratio:3/4;max-height:590px;background:radial-gradient(ellipse at 50% 35%,#28313d,#0c1016 72%);border:1px solid #3a4350;border-radius:16px;overflow:hidden;touch-action:pan-y}
-.stage canvas{width:100%;height:100%;display:block;touch-action:none}.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;color:#b5c0cd;pointer-events:none}.empty .person{font-size:54px;opacity:.65}.empty strong{font-size:14px;margin:10px 0 5px}.empty span{font-size:11px;line-height:1.5;max-width:230px;color:#8f9baa}
+.stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.stage canvas:active{cursor:grabbing}.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;color:#b5c0cd;pointer-events:none}.empty .person{font-size:54px;opacity:.65}.empty strong{font-size:14px;margin:10px 0 5px}.empty span{font-size:11px;line-height:1.5;max-width:230px;color:#8f9baa}
 .pill{display:inline-block;border:1px solid #3b4654;border-radius:99px;padding:6px 9px;font-size:9px;letter-spacing:1px;color:#c4ceda;margin-bottom:10px}
 .catalog{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.item{border:1px solid #333d49;border-radius:13px;background:#0d1117;padding:8px;min-width:0;text-align:left;color:white;cursor:pointer}.item.active{border-color:#e1e8f0;box-shadow:0 0 0 1px #e1e8f0 inset}.swatch{height:74px;border-radius:8px;display:grid;place-items:center;font-size:35px;margin-bottom:7px;background:linear-gradient(145deg,#303a48,#141a22)}.item b{display:block;font-size:11px}.item small{font-size:9px;color:#9da8b6}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}.control label{display:flex;justify-content:space-between;font-size:10px;color:#c3ccd7;margin-bottom:6px}.control input{width:100%;accent-color:#dce3eb}
@@ -65,7 +65,8 @@ h1{font-size:clamp(35px,8vw,52px);line-height:1;letter-spacing:-1.8px;margin:12p
     <div class="control"><label>Largeur <span id="widthVal">100%</span></label><input id="width" type="range" min="40" max="180" value="100"></div>
     <div class="control"><label>Transparence <span id="opacityVal">100%</span></label><input id="opacity" type="range" min="35" max="100" value="100"></div>
   </div>
-  <p class="notice">Important : cette première version est un prototype de composition visuelle. Elle superpose un vêtement à ta photo avec réglages manuels ; elle ne réalise pas encore le remplacement photoréaliste par IA ni le suivi du corps en direct.</p>
+  <p class="sub" style="margin-top:12px">Astuce : fais glisser le vêtement directement sur ta photo. Pince à deux doigts pour l’agrandir ou le réduire.</p>
+  <p class="notice">Important : cette version est un prototype de composition visuelle. Elle superpose un vêtement à ta photo avec réglages manuels ; elle ne réalise pas encore le remplacement photoréaliste par IA ni le suivi du corps en direct.</p>
 </section>
 
 <section class="card">
@@ -79,7 +80,8 @@ h1{font-size:clamp(35px,8vw,52px);line-height:1;letter-spacing:-1.8px;margin:12p
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),ctx=canvas.getContext('2d');
 let person=null,garment=null,garmentKind='top',garmentStyle='tee',customGarment=false;
-let settings={y:50,scale:100,width:100,opacity:100};
+let settings={x:50,y:50,scale:100,width:100,opacity:100};
+const activePointers=new Map();let dragStart=null,pinchStart=null;
 const demoColors={tee:'#d8dde4',hoodie:'#58677b',shirt:'#d4dce6',pants:'#293646',shorts:'#596779',jacket:'#202a38'};
 function fitCanvas(){const r=$('stage').getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);draw();}
 function readFile(file,cb){if(!file)return;const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{cb(im);URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);$('photoStatus').textContent='Impossible de lire cette image.'};im.src=u;}
@@ -103,7 +105,7 @@ function draw(){
  if(garment){
   const baseW=w*(garmentKind==='bottom'?.55:.62)*(settings.scale/100)*(settings.width/100);
   const baseH=baseW*(garment.height/garment.width);
-  const x=(w-baseW)/2;
+  const x=w*(settings.x/100)-baseW/2;
   const y=h*(settings.y/100)-baseH*.42;
   ctx.save();ctx.globalAlpha=settings.opacity/100;ctx.drawImage(garment,x,y,baseW,baseH);ctx.restore();
  }
@@ -117,8 +119,14 @@ $('uploadGarment').onclick=()=>$('garmentInput').click();
 $('garmentInput').addEventListener('change',e=>readFile(e.target.files[0],im=>{garment=im;garmentKind='top';customGarment=true;$('garmentStatus').textContent='Vêtement importé. Ajuste sa taille et sa position.';document.querySelectorAll('.item').forEach(b=>b.classList.remove('active'));draw();}));
 $('clearGarment').onclick=()=>chooseDemo('tee','top');
 [['posY','y','yVal','%'],['scale','scale','scaleVal','%'],['width','width','widthVal','%'],['opacity','opacity','opacityVal','%']].forEach(([id,key,label,suffix])=>$(id).addEventListener('input',e=>{settings[key]=+e.target.value;$(label).textContent=e.target.value+suffix;draw();}));
+// Déplacement tactile/direct du vêtement et zoom à deux doigts.
+function pointerPos(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*canvas.width,y:(e.clientY-r.top)/r.height*canvas.height};}
+canvas.addEventListener('pointerdown',e=>{if(!person||!garment)return;canvas.setPointerCapture(e.pointerId);activePointers.set(e.pointerId,pointerPos(e));if(activePointers.size===1){const p=pointerPos(e);dragStart={x:p.x,y:p.y,baseX:settings.x,baseY:settings.y};}else if(activePointers.size===2){const pts=[...activePointers.values()];pinchStart={distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),scale:settings.scale};dragStart=null;}});
+canvas.addEventListener('pointermove',e=>{if(!activePointers.has(e.pointerId))return;activePointers.set(e.pointerId,pointerPos(e));if(activePointers.size===1&&dragStart){const p=pointerPos(e);settings.x=Math.max(0,Math.min(100,dragStart.baseX+(p.x-dragStart.x)/canvas.width*100));settings.y=Math.max(0,Math.min(100,dragStart.baseY+(p.y-dragStart.y)/canvas.height*100));$('posY').value=Math.round(settings.y);$('yVal').textContent=Math.round(settings.y)+'%';draw();}else if(activePointers.size===2&&pinchStart){const pts=[...activePointers.values()];const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);settings.scale=Math.max(35,Math.min(180,pinchStart.scale*d/pinchStart.distance));$('scale').value=Math.round(settings.scale);$('scaleVal').textContent=Math.round(settings.scale)+'%';draw();}});
+function endPointer(e){activePointers.delete(e.pointerId);if(activePointers.size<2)pinchStart=null;if(activePointers.size===1){const p=[...activePointers.values()][0];dragStart={x:p.x,y:p.y,baseX:settings.x,baseY:settings.y};}else dragStart=null;}
+canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);canvas.addEventListener('lostpointercapture',endPointer);
 $('saveImage').onclick=()=>{if(!person){$('saveStatus').textContent='Ajoute d’abord ta photo.';return;}const a=document.createElement('a');a.download='aurix-essayage.png';a.href=canvas.toDataURL('image/png');a.click();$('saveStatus').textContent='Aperçu prêt à être enregistré.';};
-$('reset').onclick=()=>{person=null;$('empty').classList.remove('hidden');$('photoStatus').textContent='En attente de ta photo.';settings={y:50,scale:100,width:100,opacity:100};$('posY').value=50;$('scale').value=100;$('width').value=100;$('opacity').value=100;$('yVal').textContent='50%';$('scaleVal').textContent='100%';$('widthVal').textContent='100%';$('opacityVal').textContent='100%';chooseDemo('tee','top');draw();};
+$('reset').onclick=()=>{person=null;$('empty').classList.remove('hidden');$('photoStatus').textContent='En attente de ta photo.';settings={x:50,y:50,scale:100,width:100,opacity:100};$('posY').value=50;$('scale').value=100;$('width').value=100;$('opacity').value=100;$('yVal').textContent='50%';$('scaleVal').textContent='100%';$('widthVal').textContent='100%';$('opacityVal').textContent='100%';chooseDemo('tee','top');draw();};
 window.addEventListener('resize',fitCanvas);chooseDemo('tee','top');fitCanvas();
 </script>
 </body></html>
