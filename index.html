@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0d">
+  <title>AURIX — Your body. Your style. Your world.</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090a0d;--panel:#12151b;--line:#282d37;--muted:#9ba3b2;--white:#f5f6f8;--accent:#c6cad3}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#252a35 0,transparent 42%),var(--bg);color:var(--white);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .wrap{max-width:1080px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0 22px}
+    .brand{font-size:25px;letter-spacing:.28em;font-weight:800}.tag{font-size:10px;letter-spacing:.2em;color:var(--muted);margin-top:3px}
+    .pill{border:1px solid #444b58;border-radius:99px;padding:8px 12px;color:#d9dde5;font-size:12px}
+    .hero{padding:54px 0 34px;max-width:720px}.eyebrow{color:#b7becb;letter-spacing:.22em;font-size:11px;text-transform:uppercase}
+    h1{font-size:clamp(38px,7vw,68px);line-height:1.02;letter-spacing:-.045em;margin:15px 0}.hero p{color:var(--muted);max-width:550px;font-size:16px}
+    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.panel{background:linear-gradient(145deg,#171b23,#101218);border:1px solid var(--line);border-radius:18px;padding:22px}
+    h2{font-size:18px;margin:0 0 7px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+    label{display:block;color:#cbd0da;font-size:12px;margin:14px 0 7px}input{width:100%;background:#090b10;border:1px solid #343a46;border-radius:10px;padding:14px;color:white;font-size:14px;outline:none}
+    input:focus{border-color:#aab2c0}.btn{display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:10px;padding:13px 17px;background:#e7e9ed;color:#11141a;font-weight:700;font-size:13px;margin-top:12px;cursor:pointer}
+    .btn.secondary{background:#242a34;color:#f1f3f6;border:1px solid #3a414e}.actions{display:flex;gap:9px;flex-wrap:wrap}
+    .drop{border:1px dashed #596170;border-radius:13px;padding:20px;text-align:center;background:#0d1016;color:var(--muted);font-size:13px}
+    .preview{display:none;max-width:100%;max-height:220px;border-radius:12px;margin:14px auto 0}
+    .feature{display:flex;gap:13px;padding:13px 0;border-top:1px solid var(--line)}.symbol{width:36px;height:36px;border-radius:10px;background:#252b36;display:grid;place-items:center;color:#e3e6ec;flex:none}
+    .feature b{display:block;font-size:13px}.feature span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+    .status{color:#aeb6c4;font-size:12px;margin-top:12px;min-height:18px}.foot{color:#687181;font-size:11px;text-align:center;padding:30px 0 12px}
+    @media(max-width:720px){.wrap{padding:17px}.grid{grid-template-columns:1fr}.hero{padding:42px 0 26px}.top{align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div><div class="brand">AURIX</div><div class="tag">YOUR BODY. YOUR STYLE. YOUR WORLD.</div></div>
+      <div class="pill">APERÇU · VERSION 0.1</div>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">Le dressing intelligent commence ici</div>
+      <h1>Ton style.<br>Sans limites.</h1>
+      <p>Découvre une nouvelle façon d’essayer des vêtements, de composer tes tenues et de trouver les pièces qui te correspondent.</p>
+    </section>
+    <section class="grid">
+      <div class="panel">
+        <h2>Essayer un vêtement</h2>
+        <p class="sub">Ajoute le lien d’un article ou importe une photo pour préparer ton essayage.</p>
+        <label for="productUrl">Lien du vêtement</label>
+        <input id="productUrl" type="url" placeholder="https://exemple.com/mon-vetement">
+        <div class="actions">
+          <button class="btn" id="importBtn">Importer le produit</button>
+          <button class="btn secondary" id="copyBtn">Copier le lien</button>
+        </div>
+        <div class="status" id="urlStatus" aria-live="polite"></div>
+        <label for="photo">Ou ajoute une photo du vêtement</label>
+        <div class="drop">
+          <input id="photo" type="file" accept="image/*">
+          <div>Choisis une image depuis ton iPhone</div>
+          <img id="preview" class="preview" alt="Aperçu de l’image importée">
+        </div>
+        <div class="status" id="photoStatus" aria-live="polite"></div>
+      </div>
+      <aside class="panel">
+        <h2>Ton univers AURIX</h2>
+        <p class="sub">Une plateforme pensée autour de ton style.</p>
+        <div class="feature"><div class="symbol">✦</div><div><b>Essayage virtuel</b><span>Visualise des pièces sur ton avatar — fonctionnalité à connecter.</span></div></div>
+        <div class="feature"><div class="symbol">◈</div><div><b>Styliste IA</b><span>Des idées de tenues selon tes envies et ton budget.</span></div></div>
+        <div class="feature"><div class="symbol">⌕</div><div><b>Recherche multi-boutiques</b><span>Retrouve des articles et compare les offres.</span></div></div>
+        <div class="feature"><div class="symbol">▣</div><div><b>Ton dressing</b><span>Rassemble tes pièces et tes favoris au même endroit.</span></div></div>
+        <button class="btn secondary" id="bodyBtn">Découvrir Body ID</button>
+        <div class="status" id="bodyStatus" aria-live="polite"></div>
+      </aside>
+    </section>
+    <footer class="foot">AURIX · Prototype de départ — les fonctions IA et essayage seront connectées dans les prochaines étapes.</footer>
+  </main>
+  <script>
+    const url = document.getElementById('productUrl');
+    document.getElementById('importBtn').addEventListener('click', () => {
+      const value = url.value.trim();
+      const out = document.getElementById('urlStatus');
+      if (!value) { out.textContent = 'Ajoute d’abord le lien d’un article.'; return; }
+      try {
+        const parsed = new URL(value);
+        if (!['http:','https:'].includes(parsed.protocol)) throw new Error();
+        out.textContent = 'Lien enregistré dans cette page. La récupération automatique du produit sera ajoutée ensuite.';
+      } catch { out.textContent = 'Ce lien ne semble pas valide. Vérifie son adresse.'; }
+    });
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const out = document.getElementById('urlStatus');
+      if (!url.value.trim()) { out.textContent = 'Aucun lien à copier.'; return; }
+      try { await navigator.clipboard.writeText(url.value.trim()); out.textContent = 'Lien copié.'; }
+      catch { out.textContent = 'La copie automatique n’est pas disponible sur ce navigateur.'; }
+    });
+    document.getElementById('photo').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      const preview = document.getElementById('preview');
+      const status = document.getElementById('photoStatus');
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { status.textContent = 'Choisis un fichier image.'; return; }
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = 'block';
+      status.textContent = 'Image affichée pour cet aperçu. Elle n’est pas envoyée à un serveur.';
+    });
+    document.getElementById('bodyBtn').addEventListener('click', () => {
+      document.getElementById('bodyStatus').textContent = 'Body ID sera développé dans une prochaine version, avec consentement et protection des photos.';
+    });
+  </script>
+</body>
+</html>
